@@ -1,0 +1,36 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # .env в гите нет (он в .gitignore), поэтому берём шаблон
+      - name: Create .env from example
+        run: cp .env.example .env
+
+      - name: Validate compose file
+        run: docker compose config --quiet
+
+      # -d и --wait: поднять в фоне и дождаться статуса healthy у всех сервисов
+      - name: Build and start
+        run: docker compose -f docker-compose.yml up --build -d --wait
+
+      - name: Check endpoints
+        run: |
+          curl --fail http://127.0.0.1:8000/
+          curl --fail http://127.0.0.1:8000/health
+
+      - name: Show logs on failure
+        if: failure()
+        run: docker compose logs
+
+      - name: Stop
+        if: always()
+        run: docker compose -f docker-compose.yml down -v

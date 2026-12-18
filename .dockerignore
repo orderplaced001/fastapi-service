@@ -1,0 +1,26 @@
+# Секреты не должны попадать в образ
+.env
+
+# Git и CI
+.git
+.gitignore
+.github
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+
+# Docker-файлы не нужны внутри образа
+Dockerfile
+.dockerignore
+docker-compose.yml
