@@ -43,3 +43,8 @@ async def health():
     except RedisError:
         redis_status = "down"
     return {"status": "ok", "redis": redis_status}
+
+
+@app.get("/version")
+async def version():
+    return {"version": "0.1.0"}
